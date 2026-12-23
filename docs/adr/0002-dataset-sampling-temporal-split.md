@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The leakage consequence is corrected by [ADR-005](0005-transductive-graph-training.md).
 
 ## Context
 
@@ -41,7 +41,8 @@ fraud rates per split instead (train 0.088%, val 0.043%, test 0.037%).
 
 Positive:
 - Zero temporal leakage: the model never trains on data from the future of
-  its evaluation window, matching production reality.
+  its evaluation window, matching production reality. *(Corrected by ADR-005:
+  this holds for labels, not for the graph or `amount_z`.)*
 - Full reproducibility: every pipeline stage is deterministic and
   hash-verified.
 - Honest evaluation: uneven fraud rates across splits reflect real-world

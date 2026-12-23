@@ -45,6 +45,9 @@ holds 221,370 users and 73,427 merchants. The reasoning is in [ADR-004](adr/0004
 Two layers of `GATConv` (hidden size 64, four attention heads, dropout 0.3), one convolution per edge type, summed. Users and
 merchants have no features of their own, so each type shares a single learned embedding.
 
+Training is transductive: every forward pass covers the whole graph, while the loss uses labels from the training period only
+([ADR-005](adr/0005-transductive-graph-training.md)).
+
 ## Online: scoring a new transaction
 
 ```mermaid

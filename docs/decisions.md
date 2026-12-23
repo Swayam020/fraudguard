@@ -17,6 +17,7 @@ Standard fields: Status, Date, Context, Decision, Alternatives Considered, Conse
 | [ADR-002](adr/0002-dataset-sampling-temporal-split.md) | Dataset choice, sampling strategy and temporal split | Accepted | 2026-06-12 |
 | [ADR-003](adr/0003-baseline-models-imbalance-strategy-metrics.md) | Baseline models, imbalance strategy and primary metric | Accepted | 2026-06-17 |
 | [ADR-004](adr/0004-graph-schema-and-gnn-evaluation.md) | Graph schema and GNN evaluation outcome | Accepted | 2026-06-21 |
+| [ADR-005](adr/0005-transductive-graph-training.md) | Transductive graph training | Accepted | 2026-12-23 |
 
 ## ADR File Locations
 
