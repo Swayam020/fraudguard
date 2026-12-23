@@ -6,7 +6,7 @@
 
 ## Context
 
-FraudGuard is a real-time fraud detection system requiring three capabilities working together: graph-based machine learning, vector similarity search, and a low-latency API. The original research paper used a specific stack (Python + PyTorch + PyTorch Geometric + MongoDB Atlas + Streamlit). For the production-grade rebuild, the stack must additionally support a real REST API, containerized deployment, and CI/CD — i.e., it must look like an engineering project, not a research notebook.
+FraudGuard is a real-time fraud detection system requiring three capabilities working together: graph-based machine learning, vector similarity search, and a low-latency API. The original final-year project used a specific stack (Python + PyTorch + PyTorch Geometric + MongoDB Atlas + Streamlit). For the production-grade rebuild, the stack must additionally support a real REST API, containerized deployment, and CI/CD — i.e., it must look like an engineering project, not a research notebook.
 
 Stack choices made on day one constrain every later decision: model framework affects training and deployment, database choice affects vector search latency, API framework affects async patterns, and deployment platform affects all of the above.
 
@@ -24,7 +24,7 @@ PyTorch is the de-facto research framework and has won the industry vs. TensorFl
 Chosen over Flask and Django REST Framework. FastAPI is async-native (critical for low-latency inference under concurrent load), has automatic OpenAPI / Swagger doc generation, and uses Pydantic for request/response validation — which catches malformed input cleanly. Flask is older and synchronous by default; Django REST is overkill for a single-purpose inference service.
 
 **Vector Database: MongoDB Atlas (with Atlas Vector Search)**
-The original paper's choice. Chosen over Pinecone, Qdrant, and Weaviate because: (a) it's a dual-purpose store — document storage AND vector search in one DB, which avoids running a separate vector service; (b) Atlas has a free tier sufficient for this project's scale (~200K embeddings of 128 dimensions); (c) cosine-similarity ANN search is built in. Tradeoff: Atlas vector search is younger than Pinecone and benchmarks slightly behind on raw QPS at extreme scale — fine for this project, would re-evaluate at production scale.
+The original project's choice. Chosen over Pinecone, Qdrant, and Weaviate because: (a) it's a dual-purpose store — document storage AND vector search in one DB, which avoids running a separate vector service; (b) Atlas has a free tier sufficient for this project's scale (~200K embeddings of 128 dimensions); (c) cosine-similarity ANN search is built in. Tradeoff: Atlas vector search is younger than Pinecone and benchmarks slightly behind on raw QPS at extreme scale — fine for this project, would re-evaluate at production scale.
 
 **Dashboard: Streamlit**
 Chosen over a React frontend for time-budget reasons. Streamlit lets a single Python developer produce a credible monitoring UI in hours, not weeks. The dashboard is for demo/screenshot value, not as a production frontend. A React rewrite would be a future-work item.

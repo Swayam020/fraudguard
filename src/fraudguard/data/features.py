@@ -6,7 +6,7 @@ Reads:
 Writes:
     data/processed/paysim_200k_features.parquet
 
-The 9 features (matching the paper's spec):
+The 9 features (matching the final-year project report):
     1. amount_log         : log1p(amount); compresses heavy tail, handles zero safely
     2. amount_z           : z-score of amount_log; mean=0, std=1
     3. step_hour          : step % 24 -- hour of day

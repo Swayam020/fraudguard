@@ -32,7 +32,7 @@ class Config:
 
     # --- Dataset ---
     dataset_name: str = "paysim"
-    sample_size: int = 200_000  # rows to sample from PaySim (matches paper)
+    sample_size: int = 200_000  # rows to sample from PaySim (matches project report)
     random_seed: int = 42  # fixed seed = reproducible results
 
     # --- Model hyperparameters (placeholders, tuned in Phase 6) ---
