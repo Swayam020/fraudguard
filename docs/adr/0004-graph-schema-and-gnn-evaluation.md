@@ -14,7 +14,7 @@ during the phase and were deferred to a single ADR at its close:
 2. How the GNN is trained, selected, and evaluated against the RandomForest
    baseline, and what that evaluation actually concluded (Milestones 4.4-4.5).
 
-The earlier capstone paper typed nodes by transaction *role* (nameOrig =
+The earlier final-year project report typed nodes by transaction *role* (nameOrig =
 user, nameDest = merchant) with edges User->Transaction->Merchant. The
 rebuild deviates from this; the rationale is recorded below.
 

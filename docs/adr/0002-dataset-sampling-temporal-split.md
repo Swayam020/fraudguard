@@ -7,8 +7,8 @@ Accepted. The leakage consequence is corrected by [ADR-005](0005-transductive-gr
 ## Context
 
 FraudGuard requires a transaction dataset with labeled fraud for supervised
-training. Real financial data is unavailable (privacy/licensing). The paper
-this rebuild reproduces used PaySim, a synthetic mobile-money simulator
+training. Real financial data is unavailable (privacy/licensing). The final-year
+project report this rebuild reproduces used PaySim, a synthetic mobile-money simulator
 dataset published on Kaggle (ealaxi/paysim1), subsampled to 200K rows.
 
 Decisions needed:
@@ -56,7 +56,7 @@ Negative / risks:
   a single constant change.
 - First-200K-by-time covers only ~13 hours of the 30-day simulation; later
   temporal patterns (e.g. day-of-week effects) are absent. Accepted because
-  it matches the paper rebuild target.
+  it matches the final-year project report.
 
 ## Alternatives Considered
 
@@ -65,4 +65,4 @@ Negative / risks:
 - **Stratified temporal split**: rejected -- stratification within temporal
   blocks requires shuffling, defeating the purpose.
 - **Full 6.36M dataset**: rejected for hardware constraints (8GB RAM) and
-  paper parity (paper used 200K).
+  parity with the final-year project report (which used 200K).
