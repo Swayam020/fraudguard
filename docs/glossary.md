@@ -1,7 +1,6 @@
 # FraudGuard Glossary
 
-> Running list of every technical term introduced during the project.
-> Used as a viva study guide.
+> Short definitions of the tools and terms used in this repository.
 
 ## Git & Version Control
 
@@ -37,7 +36,3 @@
 - **Badges:** Visual shields (shields.io) showing tech versions, license, build status.
 - **MIT License:** Permissive open-source license — anyone can use the code, must keep your copyright notice.
 - **ADR (Architecture Decision Record):** Short document capturing one technical decision and its rationale.
-
-## Project-Specific Terms
-
-_(To be populated as we build.)_

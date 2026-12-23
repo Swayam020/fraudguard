@@ -1,34 +1,71 @@
-# FraudGuard — Architecture
+# FraudGuard architecture
 
-> Living document. Updated as the system evolves.
+FraudGuard has an offline part, which turns PaySim into a graph and trains a graph attention network (GAT), and an online
+part, which scores one new transaction at a time.
 
-## High-Level Pipeline
+## Offline: from CSV to checkpoint
 
-Transaction -> Graph Construction -> GNN Embedding -> Vector Search -> Decision Engine -> Classification
+```mermaid
+flowchart LR
+    A[PaySim CSV] --> B[First 200,000 rows<br/>in time order]
+    B --> C[Nine features<br/>per transaction]
+    C --> D[70/15/15 split<br/>by time]
+    D --> E[Heterogeneous graph]
+    E --> F[GAT, five seeds]
+    F --> G[Checkpoint with best<br/>validation PR-AUC]
+    D --> H[Logistic regression,<br/>random forest, XGBoost]
+```
 
-## Modules
+| Module | Path | Responsibility |
+|---|---|---|
+| Data | `src/fraudguard/data/` | Subsampling, feature engineering and the time-ordered split |
+| Graph | `src/fraudguard/graph/` | Account and transaction indexing, `HeteroData` construction |
+| Models | `src/fraudguard/models/` | Baselines, the GAT, training, tuning and evaluation |
+| Serving | `src/fraudguard/serving/` | `FraudScorer` and the FastAPI service |
+| Utils | `src/fraudguard/utils/` | Shared configuration, logging and helpers |
+| Dashboard | `dashboard/` | Streamlit client for the API |
 
-| Module | Path | Responsibility | Phase Added |
-|---|---|---|---|
-| Data | src/fraudguard/data/ | Loading, preprocessing, feature engineering of PaySim transactions | Phase 2 |
-| Models | src/fraudguard/models/ | Baseline ML models (LR, RF, XGBoost) and FraudGAT | Phase 3, 6 |
-| Graph | src/fraudguard/graph/ | Heterogeneous transaction graph construction | Phase 6 |
-| Vector | src/fraudguard/vector/ | MongoDB Atlas vector search integration | Phase 7 |
-| Decision | src/fraudguard/decision/ | Fusion of GNN + vector + rule signals | Phase 8 |
-| API | src/fraudguard/api/ | FastAPI inference endpoints, auth, rate limiting | Phase 8 |
-| Utils | src/fraudguard/utils/ | Shared helpers (logging, config, validation) | Phase 1+ |
-| Dashboard | dashboard/ | Streamlit monitoring UI | Phase 9 |
+## Graph schema
 
-## Data Flow
+Transactions are nodes, not edges, so each one carries its own features and receives messages from the accounts it touches.
+Accounts are typed by their PaySim ID prefix: `C` is a user, `M` is a merchant.
 
-To be diagrammed in Phase 9 with a proper architecture diagram.
+```mermaid
+flowchart LR
+    U1((user)) -- sends --> T[transaction]
+    T -- receives --> M((merchant))
+    T -- paid_to --> U2((user))
+```
 
-## Decision Engine Formula
+Each of the three relations also has a reverse edge, which gives six edge types. For the 200,000 transactions the graph
+holds 221,370 users and 73,427 merchants. The reasoning is in [ADR-004](adr/0004-graph-schema-and-gnn-evaluation.md).
 
-Final Score = 0.50 * GNN Score + 0.35 * Vector Ratio + 0.15 * Rule Score
+## Model
 
-See ADR (TBD in Phase 8) for weight justification.
+Two layers of `GATConv` (hidden size 64, four attention heads, dropout 0.3), one convolution per edge type, summed. Users and
+merchants have no features of their own, so each type shares a single learned embedding.
+
+## Online: scoring a new transaction
+
+```mermaid
+sequenceDiagram
+    participant D as Dashboard
+    participant A as FastAPI service
+    participant S as FraudScorer
+    D->>A: POST /score
+    A->>A: Validate fields and ranges
+    A->>S: score(transaction)
+    S->>S: Compute the nine features
+    S->>S: Add the transaction and its accounts to a copy of the graph
+    S->>S: Forward pass, softmax for the new node
+    S-->>A: Fraud probability and graph context
+    A-->>D: JSON response
+```
+
+The graph and checkpoint load once at startup. A request never changes the stored graph. Because account nodes share one
+embedding per type, an account the model has never seen can still be scored.
 
 ## Deployment
 
-Docker containers for FastAPI + Streamlit, deployed to free-tier cloud. See ADR (TBD in Phase 10).
+`Dockerfile` builds a CPU-only image with the four artefacts the scorer needs. `deploy/gcp/deploy.sh` deploys it to Google
+Cloud Run.
