@@ -18,12 +18,17 @@ or:
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from threading import Lock
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from fraudguard.serving.inference import FraudScorer
+
+
+# Each score builds its own copy of the graph (~600 MB), so run one at a time.
+_score_lock = Lock()
 
 
 class TransactionRequest(BaseModel):
@@ -75,7 +80,8 @@ def health() -> HealthResponse:
 @app.post("/score", response_model=ScoreResponse)
 def score(txn: TransactionRequest) -> ScoreResponse:
     try:
-        result = app.state.scorer.score(txn.model_dump())
+        with _score_lock:
+            result = app.state.scorer.score(txn.model_dump())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return ScoreResponse(

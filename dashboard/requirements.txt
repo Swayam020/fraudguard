@@ -1,0 +1,13 @@
+# Hosted demo (dashboard/live_demo.py). Needs Python 3.12.
+# The CPU build of torch is named by URL so the host skips the CUDA packages.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl
+torch-geometric==2.8.0
+numpy==2.4.6
+pandas==2.2.3
+pyarrow==18.1.0
+fastapi==0.139.0
+uvicorn[standard]==0.50.0
+pydantic==2.13.4
+httpx==0.28.1
+streamlit==1.59.1
+starlette<1.5  # newer releases break Streamlit 1.59's static file serving
