@@ -69,7 +69,7 @@ def show_service_status() -> None:
             st.error(f"Service unreachable at {API_URL}: {exc}")
             return
         status, metric = st.columns(2, vertical_alignment="center")
-        status.success(f"Service up at {API_URL.split('//')[-1]}")
+        status.success("Service up")
         metric.metric("Deployed val PR-AUC", f"{health['val_pr_auc']:.4f}")
 
 
