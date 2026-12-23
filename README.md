@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 
 Fraud detection on mobile-money transactions with a graph attention network, served through a FastAPI service and a
-Streamlit dashboard.
+Streamlit dashboard. This is a rebuild, started in June 2026, of my final-year project.
 
 **[Try the live demo](https://swayam-fraudguard.streamlit.app)**. It is on free hosting, so after a quiet spell it may ask you to
 wake it up first.
@@ -40,8 +40,9 @@ The graph has three kinds of node (users, merchants and transactions) and six ed
 which a merchant *receives* or which is *paid to* another user, plus the reverse of each. The network stacks two attention
 layers with a separate attention module for every edge type.
 
-The data is split 70/15/15 by time, so the model is always evaluated on transactions that come after the ones it was trained
-on. More detail is in [docs/architecture.md](docs/architecture.md), and the reasoning behind each choice is in the
+The data is split 70/15/15 in time order: the model learns from the fraud labels of the earliest transactions and is evaluated
+on the latest ones. All transactions share one graph, so training sees the features and links of later transactions but never
+their labels ([ADR-005](docs/adr/0005-transductive-graph-training.md)). More detail is in [docs/architecture.md](docs/architecture.md), and the reasoning behind each choice is in the
 [decision records](docs/decisions.md).
 
 ## Results
