@@ -150,7 +150,10 @@ with st.container(key="page"):
 
 with left, st.container(key="panel"):
     st.title("FraudGuard")
-    st.caption("Fraud scoring with a graph attention network over the PaySim transaction graph.")
+    st.caption(
+        "Fraud scoring with a graph attention network over the PaySim transaction graph. Pick an "
+        "example, change the numbers and score it. Demo on simulated data, not for real payments."
+    )
     show_service_status()
 
     for col, name in zip(st.columns(len(PRESETS)), PRESETS):
