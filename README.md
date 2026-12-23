@@ -6,6 +6,9 @@
 Fraud detection on mobile-money transactions with a graph attention network, served through a FastAPI service and a
 Streamlit dashboard.
 
+**[Try the live demo](https://swayam-fraudguard.streamlit.app)**. It is on free hosting, so after a quiet spell it may ask you to
+wake it up first.
+
 ![The FraudGuard dashboard scoring a transfer that empties an account as fraud](docs/images/dashboard-fraud.png)
 
 ## What it does
@@ -121,9 +124,11 @@ uvicorn fraudguard.serving.app:app --port 8000
 streamlit run dashboard/app.py
 ```
 
-Run the tests with `pytest`.
+To skip training, `streamlit run dashboard/live_demo.py` downloads the trained model and starts both at once. Run the tests
+with `pytest`.
 
 ## Data and licence
 
 [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) is a synthetic dataset, simulated from real mobile-money logs, and
-contains no real customer records. The code is released under the [MIT Licence](LICENSE).
+contains no real customer records. It is licensed CC BY-SA 4.0, as are the graph and feature files derived from it in the
+[model release](https://github.com/Swayam020/fraudguard/releases/tag/model-files-v1). The code is released under the [MIT Licence](LICENSE).

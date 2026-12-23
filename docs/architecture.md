@@ -69,3 +69,7 @@ embedding per type, an account the model has never seen can still be scored.
 
 `Dockerfile` builds a CPU-only image with the four artefacts the scorer needs. `deploy/gcp/deploy.sh` deploys it to Google
 Cloud Run.
+
+The [live demo](https://swayam-fraudguard.streamlit.app) runs on Streamlit Community Cloud. `dashboard/live_demo.py` downloads
+the model files from the GitHub release, checks their hashes, starts the FastAPI service in a background thread and opens the
+dashboard against it.
