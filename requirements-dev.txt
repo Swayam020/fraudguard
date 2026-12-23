@@ -1,0 +1,18 @@
+# CPU environment for the whole project: pipeline, tests, API and dashboard.
+# This is what CI installs. For GPU training use requirements.txt instead.
+-r requirements-serving.txt
+
+# === Baselines ===
+scikit-learn==1.6.1
+xgboost==2.1.3
+imbalanced-learn==0.13.0
+
+# === Dashboard ===
+streamlit==1.59.1
+starlette<1.5  # newer releases break Streamlit 1.59's static file serving
+httpx==0.28.1
+
+# === Tests and linting (pinned to the pre-commit revisions) ===
+pytest==8.3.4
+ruff==0.4.10
+black==24.4.2

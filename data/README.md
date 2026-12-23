@@ -6,9 +6,9 @@ This directory holds all dataset files used by FraudGuard. Contents are **gitign
 
 | Path | Purpose | Populated by |
 |---|---|---|
-| `raw/` | Original PaySim CSV from Kaggle, untouched. Treated as immutable input. | Phase 2.2 — kaggle downloader (`scripts/download_paysim.py`) |
-| `processed/` | Cleaned, feature-engineered parquet splits (`train.parquet`, `val.parquet`, `test.parquet`) produced by the build pipeline. | Phase 2.5–2.6 — `python -m fraudguard.data.build` |
-| `processed/baselines/` | Persisted baseline models (logistic regression, random forest, XGBoost) as joblib pickles. | Phase 3.8 |
+| `raw/` | Original PaySim CSV from Kaggle, untouched. Treated as immutable input. | `scripts/download_paysim.py` |
+| `processed/` | Cleaned, feature-engineered parquet splits (`train.parquet`, `val.parquet`, `test.parquet`) produced by the build pipeline. | `fraudguard.data.subsample`, `.features`, `.split` |
+| `processed/baselines/` | Persisted baseline models (logistic regression, random forest, XGBoost) as joblib pickles. | `python -m fraudguard.models.persist_baseline` |
 | `external/` | Anything fetched at runtime (e.g., reference lookups). Empty for the PaySim-only build. | Reserved |
 
 ## Why parquet, not CSV
@@ -30,11 +30,13 @@ This directory holds all dataset files used by FraudGuard. Contents are **gitign
 python scripts/download_paysim.py
 
 # 3. Build splits
-python -m fraudguard.data.build
+python -m fraudguard.data.subsample
+python -m fraudguard.data.features
+python -m fraudguard.data.split
 ```
 
 ## What does **not** belong here
 
 - Source code (lives in `src/`)
 - Notebooks (live in `notebooks/`)
-- Trained GNN checkpoints (live in `models/checkpoints/`, also gitignored)
+- Trained GNN checkpoints (written to `data/processed/graph/`, also gitignored)

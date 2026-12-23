@@ -1,118 +1,129 @@
-# FraudGuard — Real-Time Fraud Detection API
+# FraudGuard
 
-> Graph Neural Network + Vector Similarity Search for sub-100ms fraud detection on financial transactions.
+[![CI](https://github.com/Swayam020/fraudguard/actions/workflows/ci.yml/badge.svg)](https://github.com/Swayam020/fraudguard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 
-[![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-red.svg)](https://pytorch.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110-green.svg)](https://fastapi.tiangolo.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-brightgreen.svg)](https://www.mongodb.com/atlas)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Fraud detection on mobile-money transactions with a graph attention network, served through a FastAPI service and a
+Streamlit dashboard.
 
----
+![The FraudGuard dashboard scoring a transfer that empties an account as fraud](docs/images/dashboard-fraud.png)
 
-## 🎯 Problem
+## What it does
 
-Financial fraud is rising in volume and sophistication. Traditional rule-based and tabular ML systems (Logistic Regression, Random Forest, XGBoost) struggle with:
+FraudGuard models 200,000 PaySim transactions as a network of accounts instead of a flat table. A graph attention network
+(GAT) learns from each transaction and from the accounts and transactions around it, then returns a fraud probability.
 
-- **Severe class imbalance** (~0.13% of transactions are fraudulent)
-- **Coordinated multi-entity fraud** that tabular features can't capture
-- **Adapting to new fraud patterns** without retraining
+- **Scores new transactions on request.** Each one is added to the graph with its sender and receiver, including accounts the
+  model has never seen.
+- **Compares fairly.** Logistic regression, random forest and XGBoost use the same features and the same time-ordered split.
+- **Runs as a service.** The API validates its input, ships as a Docker image and is covered by automated tests in CI.
 
-FraudGuard tackles all three using a hybrid Graph Neural Network + Vector Search architecture.
+An ordinary payment gets a score close to zero:
 
-## 🏗️ Architecture
+![The FraudGuard dashboard scoring an ordinary payment as legitimate](docs/images/dashboard-legitimate.png)
 
-> _Architecture diagram coming in Phase 9_
+## How it works
 
-**Pipeline:** Transaction → Graph Construction → GNN Embedding → Vector Search → Decision Engine → Classification
+```mermaid
+flowchart LR
+    A[PaySim<br/>200,000 transactions] --> B[Features and<br/>time-ordered split]
+    B --> C[Heterogeneous<br/>graph]
+    C --> D[Graph attention<br/>network]
+    D --> E[FastAPI<br/>/score]
+    E --> F[Streamlit<br/>dashboard]
+```
 
-**Three signals fused for final decision:**
-- **50%** — Graph Attention Network fraud probability
-- **35%** — k-nearest-neighbour vector similarity ratio
-- **15%** — Rule-based heuristic signals
+The graph has three kinds of node (users, merchants and transactions) and six edge types: a user *sends* a transaction,
+which a merchant *receives* or which is *paid to* another user, plus the reverse of each. The network stacks two attention
+layers with a separate attention module for every edge type.
 
-## 🚀 Demo
+The data is split 70/15/15 by time, so the model is always evaluated on transactions that come after the ones it was trained
+on. More detail is in [docs/architecture.md](docs/architecture.md), and the reasoning behind each choice is in the
+[decision records](docs/decisions.md).
 
-> _Live demo and screenshots coming in Phase 9_
+## Results
 
-## 🛠️ Tech Stack
+The main metric is PR-AUC (area under the precision-recall curve), because only about 0.13% of PaySim transactions are fraud
+and accuracy would say very little.
 
-| Layer | Technology |
+![Test PR-AUC for the graph attention network over five seeds and for random forest](docs/images/test-pr-auc.svg)
+
+On the held-out test period the GAT reaches a PR-AUC of **0.3645 ± 0.0087** over five seeds, on par with random forest at
+0.3570. The test period contains 11 fraud cases, so the score is reported as a spread over seeds and not as a single number.
+
+The three baselines were ranked on the validation period:
+
+| Baseline | Validation PR-AUC |
 |---|---|
-| **Language** | Python 3.12 |
-| **ML Framework** | PyTorch + PyTorch Geometric |
-| **Model** | Heterogeneous Graph Attention Network (GAT) |
-| **API** | FastAPI (async) |
-| **Vector DB** | MongoDB Atlas Vector Search |
-| **Dashboard** | Streamlit |
-| **Deployment** | Docker + free-tier cloud |
-| **CI/CD** | GitHub Actions |
+| Random forest | 0.4162 |
+| Logistic regression | 0.3351 |
+| XGBoost | 0.2735 |
 
-## 📊 Dataset
+The deployed checkpoint is the seed with the best validation PR-AUC (0.5127), chosen without looking at its test score. Full
+tables are in [results/](results/).
 
-- **PaySim** — synthetic mobile money transactions (Kaggle)
-- **Size used:** 200,000 transactions (subsampled for hardware constraints)
-- **Fraud rate:** ~0.13%
+## Built with
 
-## 📈 Results
+| Area | Tools |
+|---|---|
+| Model | PyTorch, PyTorch Geometric |
+| Baselines | scikit-learn, XGBoost |
+| API | FastAPI, Pydantic |
+| Dashboard | Streamlit |
+| Delivery | Docker, GitHub Actions, pytest, Ruff, Black |
 
-> _Benchmark numbers coming in Phase 6_
+## Project structure
 
-## ⚙️ Setup
-
-### Prerequisites
-- Python 3.12+
-- Git
-- A GitHub account (for cloning)
-
-### Local development setup
-
-Clone the repo:
-
-​```bash
-git clone git@github.com:Swayam020/fraudguard.git
-cd fraudguard
-​```
-
-Create and activate a virtual environment:
-
-​```bash
-python3 -m venv venv
-source venv/bin/activate   # Linux/macOS
-# OR
-venv\Scripts\activate      # Windows
-​```
-
-Install dependencies:
-
-​```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-​```
-
-Install pre-commit hooks (one-time, per clone):
-
-​```bash
-pre-commit install
-​```
-
-Verify the setup:
-
-​```bash
-pre-commit run --all-files
-​```
-
-All hooks should report `Passed` or `Skipped`. If anything `Failed`, see the error message and re-run.
-
-### Project structure
-
-​```
+```
 fraudguard/
-├── src/fraudguard/    # Application source code
-├── tests/             # Pytest test suite
-├── notebooks/         # Jupyter notebooks for EDA
-├── data/              # PaySim raw + processed (gitignored)
-├── dashboard/         # Streamlit monitoring UI
-├── docs/              # Architecture, ADRs, glossary
-└── scripts/           # Standalone runnable scripts
-​```
+├── src/fraudguard/
+│   ├── data/          subsampling, features, time-ordered split
+│   ├── graph/         graph construction
+│   ├── models/        GAT, baselines, tuning, evaluation
+│   └── serving/       FastAPI service and scorer
+├── dashboard/         Streamlit dashboard
+├── tests/             pytest suite
+├── results/           evaluation tables
+├── notebooks/         exploratory data analysis
+├── docs/              architecture and decision records
+├── deploy/gcp/        Cloud Run deployment script
+└── Dockerfile
+```
+
+## Setup
+
+Requires Python 3.12. This installs the CPU version; for GPU training use `requirements.txt` instead.
+
+```bash
+git clone https://github.com/Swayam020/fraudguard.git
+cd fraudguard
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pip install --no-deps -e .
+```
+
+Download [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) from Kaggle, save the CSV as `data/raw/paysim.csv`, then
+build the graph and train:
+
+```bash
+python -m fraudguard.data.subsample
+python -m fraudguard.data.features
+python -m fraudguard.data.split
+python -m fraudguard.graph.node_index
+python -m fraudguard.graph.build_graph
+python -m fraudguard.models.finalize_gat
+```
+
+Start the API and the dashboard in two terminals:
+
+```bash
+uvicorn fraudguard.serving.app:app --port 8000
+streamlit run dashboard/app.py
+```
+
+Run the tests with `pytest`.
+
+## Data and licence
+
+[PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) is a synthetic dataset, simulated from real mobile-money logs, and
+contains no real customer records. The code is released under the [MIT Licence](LICENSE).

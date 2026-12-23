@@ -1,0 +1,105 @@
+/* FraudGuard dashboard: white form on the left, full-height verdict on the right.
+   The verdict panel's class (st-key-verdict_fraud and so on) sets its colour. */
+
+:root {
+  --ink: #111111;
+  --muted: #474747;
+  --idle: #ecece7;
+  --alert: #f0442e;
+  --clear: #35b77d;
+  --display: "Bricolage Grotesque", sans-serif;
+}
+
+/* Page frame */
+[data-testid="stHeader"], [data-testid="stToolbar"] { display: none; }
+[data-testid="stMainBlockContainer"] { padding: 0; max-width: none; }
+.st-key-page > [data-testid="stHorizontalBlock"],
+.st-key-page > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] {
+  gap: 0;
+  min-height: 100vh;
+}
+
+/* Left: title, presets, form, history */
+.st-key-panel { padding: 40px 44px; gap: 1rem; }
+.st-key-panel h1 {
+  font: 800 38px/1 var(--display);
+  letter-spacing: -0.03em;
+  padding: 0 0 10px;
+}
+.st-key-panel h3 { font: 700 19px/1.2 var(--display); padding: 6px 0 8px; }
+.st-key-panel [data-testid="stCaptionContainer"] p { color: var(--muted); font-size: 15.5px; }
+.st-key-panel [data-testid="stCaptionContainer"] { opacity: 1; color: var(--muted); }
+
+.st-key-panel [data-testid="stButton"] button,
+.st-key-panel [data-testid="stFormSubmitButton"] button {
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  min-height: 42px;
+}
+.st-key-panel button p { font-weight: 600; }
+.st-key-panel button:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
+
+.st-key-panel [data-testid="stForm"] { border: 0; padding: 0; }
+.st-key-panel [data-testid="stFormSubmitButton"] button { min-height: 52px; margin-top: 8px; }
+.st-key-panel [data-testid="stWidgetLabel"] p { color: var(--muted); font-size: 13.5px; }
+.st-key-panel [data-testid="stTextInputRootElement"],
+.st-key-panel [data-testid="stSelectbox"] > div > div,
+.st-key-panel [data-testid="stNumberInputContainer"] {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+.st-key-panel [data-testid="stNumberInputContainer"] [data-baseweb="input"] { border-bottom: 0; }
+.st-key-panel [data-testid="stNumberInputContainer"] button { display: none; }
+.st-key-panel input { font-weight: 600; padding-left: 0; }
+.st-key-panel [data-testid="stSelectbox"] input { padding-left: 0; }
+
+/* Service status: one quiet line under the title */
+.st-key-service [data-testid="stAlertContainer"] { background: transparent; padding: 0; }
+.st-key-service [data-testid="stMetricLabel"] p { color: var(--muted); font-size: 13.5px; }
+.st-key-service [data-testid="stMetricValue"] { font: 700 20px/1.2 var(--display); }
+
+/* Right: the verdict */
+[class*="st-key-verdict_"] {
+  min-height: 100vh;
+  padding: 44px 52px;
+  color: var(--ink);
+  justify-content: space-between;
+}
+.st-key-verdict_idle { background: var(--idle); }
+.st-key-verdict_fraud { background: var(--alert); }
+.st-key-verdict_legitimate { background: var(--clear); }
+
+.verdict-context { font-size: 19px; margin: 0; }
+.verdict-word {
+  font: 800 clamp(90px, 16.4vw, 250px)/0.95 var(--display);
+  letter-spacing: -0.07em;
+  margin: 12px 0 0 -0.04em;
+}
+.verdict-word.long { font-size: clamp(64px, 10.4vw, 158px); }
+.verdict-bar { height: 24px; border: 3px solid var(--ink); }
+.verdict-bar i { display: block; height: 100%; background: var(--ink); }
+
+[class*="st-key-verdict_"] [data-testid="stMetricLabel"] p { color: var(--ink); font-size: 17px; }
+[class*="st-key-verdict_"] [data-testid="stMetricValue"] {
+  color: var(--ink);
+  font: 700 28px/1.2 var(--display);
+}
+.st-key-probability [data-testid="stMetricValue"] {
+  font-size: 96px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.st-key-probability [data-testid="stColumn"] [data-testid="stMetricValue"] {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+/* The verdict word above already says it. */
+.st-key-probability [data-testid="stMetricDelta"] { display: none; }
+
+@media (max-width: 900px) {
+  .st-key-panel { padding: 28px 22px; }
+  [class*="st-key-verdict_"] { min-height: 70vh; padding: 28px 22px; }
+}
