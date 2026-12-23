@@ -28,9 +28,7 @@ class Config:
     # Without it, every Config() would share the same Path object (bug).
     project_root: Path = field(default_factory=lambda: PROJECT_ROOT)
     data_raw_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "data" / "raw")
-    data_processed_dir: Path = field(
-        default_factory=lambda: PROJECT_ROOT / "data" / "processed"
-    )
+    data_processed_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "data" / "processed")
 
     # --- Dataset ---
     dataset_name: str = "paysim"
