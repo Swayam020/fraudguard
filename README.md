@@ -128,8 +128,8 @@ streamlit run dashboard/app.py
 To skip training, `streamlit run dashboard/live_demo.py` downloads the trained model and starts both at once. Run the tests
 with `pytest`.
 
-## Data and licence
+## Data and license
 
 [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) is a synthetic dataset, simulated from real mobile-money logs, and
 contains no real customer records. It is licensed CC BY-SA 4.0, as are the graph and feature files derived from it in the
-[model release](https://github.com/Swayam020/fraudguard/releases/tag/model-files-v1). The code is released under the [MIT Licence](LICENSE).
+[model release](https://github.com/Swayam020/fraudguard/releases/tag/model-files-v1). The code is released under the [MIT License](LICENSE).
